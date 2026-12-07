@@ -1,6 +1,7 @@
 package com.sabbir.mobiledataswitch
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -13,15 +14,13 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (intent.getBooleanExtra("open_quick_settings", false)) {
-            if (!DataAccessibilityService.requestQuickSettings()) {
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }
+        if (intent.getBooleanExtra("open_internet_panel", false)) {
+            openInternetPanel()
             finish()
             return
         }
 
-        val pad = (20 * resources.displayMetrics.density).toInt()
+        val pad = (22 * resources.displayMetrics.density).toInt()
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -29,31 +28,35 @@ class MainActivity : Activity() {
         }
         val title = TextView(this).apply {
             text = "Mobile Data Switch"
-            textSize = 26f
+            textSize = 25f
             gravity = Gravity.CENTER
         }
         val info = TextView(this).apply {
-            text = "এই অ্যাপ সরাসরি Mobile Data চালু/বন্ধ করতে পারে না। Widget চাপলে Quick Settings খুলবে; সেখান থেকে Internet / Mobile data নিজে নির্বাচন করুন।"
+            text = "নিচের বাটনে চাপ দিলে ফোনের Internet প্যানেল খুলবে। সেখান থেকে Mobile data চালু বা বন্ধ করুন।"
             textSize = 16f
             gravity = Gravity.CENTER
             setPadding(0, pad, 0, pad)
         }
-        val permission = Button(this).apply {
-            text = "Accessibility সেটিংস খুলুন"
-            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        }
-        val quick = Button(this).apply {
-            text = "Quick Settings খুলুন"
-            setOnClickListener {
-                if (!DataAccessibilityService.requestQuickSettings()) {
-                    info.text = "আগে Accessibility সেটিংসে Mobile Data Switch helper চালু করুন।"
-                }
-            }
+        val open = Button(this).apply {
+            text = "মোবাইল ডাটা ON / OFF"
+            textSize = 18f
+            setOnClickListener { openInternetPanel() }
         }
         layout.addView(title)
         layout.addView(info)
-        layout.addView(permission)
-        layout.addView(quick)
+        layout.addView(open)
         setContentView(layout)
+    }
+
+    private fun openInternetPanel() {
+        try {
+            startActivity(Intent("android.settings.panel.action.INTERNET_CONNECTIVITY"))
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+            } catch (_: ActivityNotFoundException) {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            }
+        }
     }
 }
