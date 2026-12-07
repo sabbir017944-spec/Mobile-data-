@@ -5,14 +5,15 @@ import android.view.accessibility.AccessibilityEvent
 
 class DataAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Intentionally does not click system controls automatically.
-        // Android/OEM Quick Settings layouts vary; user confirms the Mobile data action.
+        // The user selects the system Mobile data control manually.
     }
     override fun onInterrupt() {}
 
     companion object {
         @Volatile private var instance: DataAccessibilityService? = null
-        fun requestQuickSettings() { instance?.performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS) }
+        fun requestQuickSettings(): Boolean {
+            return instance?.performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS) ?: false
+        }
     }
 
     override fun onServiceConnected() {
