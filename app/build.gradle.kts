@@ -8,11 +8,12 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.sabbir.mobiledataswitch"
+        // New unique package ID to avoid any package/signature conflict with earlier test builds.
+        applicationId = "com.sabbir017944.mobiledataswitch"
         minSdk = 23
-        targetSdk = 28
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 32
+        versionCode = 2
+        versionName = "1.1"
     }
 
     compileOptions {
